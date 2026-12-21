@@ -40,7 +40,7 @@ if (
     $event.Message -match '(?m)^Image:\s*.*\\whoami\.exe\s*$' -and
     $event.Message -match '(?m)^ParentImage:\s*.*\\powershell\.exe\s*$'
 ) {
-    Write-Host "LAB ALERT: PowerShell launched whoami.exe" -ForegroundColor Yellow
+   Write-Host "LAB ALERT: PowerShell launched whoami.exe | Time: $($event.TimeCreated) | Record ID: $($event.RecordId)" -ForegroundColor Yellow
 }
         }
     }
