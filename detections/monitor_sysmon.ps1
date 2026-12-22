@@ -34,7 +34,15 @@ while ($true) {
 
     Start-Sleep -Seconds 5
 
-    $events = @(Get-WinEvent -LogName $logName -MaxEvents 200)
+  $filterXml = @"
+<QueryList>
+  <Query Id="0" Path="$logName">
+    <Select Path="$logName">*[System[EventRecordID &gt; $lastRecordId]]</Select>
+  </Query>
+</QueryList>
+"@
+
+$events = @(Get-WinEvent -FilterXml $filterXml -ErrorAction SilentlyContinue)
 
     $newEvents = @(
         $events | Where-Object {
