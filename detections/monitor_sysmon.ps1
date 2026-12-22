@@ -1,8 +1,27 @@
 # Cyber-SOC-Lab: Continuous Sysmon Monitor
 
 $logName = "Microsoft-Windows-Sysmon/Operational"
+$checkpointPath = Join-Path $env:USERPROFILE "Desktop\sysmon_checkpoint.txt"
 
-$lastRecordId = (Get-WinEvent -LogName $logName -MaxEvents 1).RecordId
+# Load the previous checkpoint if available
+
+[long]$savedRecordId = 0
+
+if (
+    (Test-Path $checkpointPath) -and
+    [long]::TryParse(
+        (Get-Content $checkpointPath -Raw).Trim(),
+        [ref]$savedRecordId
+    ) -and
+    $savedRecordId -ge 0
+) {
+    $lastRecordId = $savedRecordId
+    Write-Host "Previous checkpoint loaded"
+}
+else {
+    $lastRecordId = (Get-WinEvent -LogName $logName -MaxEvents 1).RecordId
+    Write-Host "Starting with latest Sysmon event"
+}
 
 Write-Host "SOC Monitor initialized"
 Write-Host "Starting Record ID: $lastRecordId"
@@ -49,5 +68,7 @@ if (
             $newEvents |
             Measure-Object -Property RecordId -Maximum
         ).Maximum
+# Save the latest processed Record ID
+Set-Content -Path $checkpointPath -Value $lastRecordId
     }
 }
