@@ -42,7 +42,18 @@ while ($true) {
 </QueryList>
 "@
 
-$events = @(Get-WinEvent -FilterXml $filterXml -ErrorAction SilentlyContinue)
+try {
+    $events = @(Get-WinEvent -FilterXml $filterXml -ErrorAction Stop)
+}
+catch {
+    if ($_.FullyQualifiedErrorId -like "NoMatchingEventsFound*") {
+        $events = @()
+    }
+    else {
+        Write-Warning "Sysmon query failed: $($_.Exception.Message)"
+        continue
+    }
+}
 
     $newEvents = @(
         $events | Where-Object {
