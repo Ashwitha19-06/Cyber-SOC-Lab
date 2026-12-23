@@ -86,6 +86,13 @@ if (
 ) {
    Write-Host "LAB ALERT: PowerShell launched whoami.exe | Time: $($event.TimeCreated) | Record ID: $($event.RecordId)" -ForegroundColor Yellow
 }
+# Detect Command Prompt launching whoami.exe
+if (
+    $event.Message -match '(?m)^Image:\s*.*\\whoami\.exe\s*$' -and
+    $event.Message -match '(?m)^ParentImage:\s*.*\\cmd\.exe\s*$'
+) {
+    Write-Host "LAB ALERT: CMD launched whoami.exe | Time: $($event.TimeCreated) | Record ID: $($event.RecordId)" -ForegroundColor Cyan
+}
         }
     }
 }
