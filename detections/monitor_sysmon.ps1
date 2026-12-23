@@ -93,6 +93,13 @@ if (
 ) {
     Write-Host "LAB ALERT: CMD launched whoami.exe | Time: $($event.TimeCreated) | Record ID: $($event.RecordId)" -ForegroundColor Cyan
 }
+# Detect PowerShell launching ipconfig.exe
+if (
+    $event.Message -match '(?m)^Image:\s*.*\\ipconfig\.exe\s*$' -and
+    $event.Message -match '(?m)^ParentImage:\s*.*\\powershell\.exe\s*$'
+) {
+    Write-Host "LAB ALERT: PowerShell launched ipconfig.exe | Time: $($event.TimeCreated) | Record ID: $($event.RecordId)" -ForegroundColor Green
+}
         }
     }
 }
