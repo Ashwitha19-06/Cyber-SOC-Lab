@@ -22,7 +22,13 @@ else {
     $lastRecordId = (Get-WinEvent -LogName $logName -MaxEvents 1).RecordId
     Write-Host "Starting with latest Sysmon event"
 }
+# Detect a possible Sysmon log reset
+$latestEvent = Get-WinEvent -LogName $logName -MaxEvents 1
 
+if ($latestEvent.RecordId -lt $lastRecordId) {
+    Write-Warning "Possible Sysmon log reset detected"
+    $lastRecordId = 0
+}
 Write-Host "SOC Monitor initialized"
 Write-Host "Starting Record ID: $lastRecordId"
 # Continuous Sysmon Monitoring
