@@ -79,26 +79,34 @@ foreach ($event in $newEvents) {
     if ($event.Id -eq 1) {
         if ($event.Message -match '(?m)^Image:\s*(.+)$') {
             Write-Host "Process Created: $($Matches[1].Trim())"
+         # Extract Process ID from Sysmon Event ID 1
+$processId = "Unknown"
+
+if ($event.Message -match '(?m)^ProcessId:\s*(\d+)\s*$') {
+    $processId = $Matches[1]
+}   
 # Detect PowerShell launching whoami.exe
 if (
     $event.Message -match '(?m)^Image:\s*.*\\whoami\.exe\s*$' -and
     $event.Message -match '(?m)^ParentImage:\s*.*\\powershell\.exe\s*$'
 ) {
-   Write-Host "LAB ALERT: PowerShell launched whoami.exe | Time: $($event.TimeCreated) | Record ID: $($event.RecordId)" -ForegroundColor Yellow
+  Write-Host "LAB ALERT: PowerShell launched whoami.exe | PID: $processId | Time: $($event.TimeCreated) | Record ID: $($event.RecordId)" -ForegroundColor Yellow
+
 }
 # Detect Command Prompt launching whoami.exe
 if (
     $event.Message -match '(?m)^Image:\s*.*\\whoami\.exe\s*$' -and
     $event.Message -match '(?m)^ParentImage:\s*.*\\cmd\.exe\s*$'
 ) {
-    Write-Host "LAB ALERT: CMD launched whoami.exe | Time: $($event.TimeCreated) | Record ID: $($event.RecordId)" -ForegroundColor Cyan
+   Write-Host "LAB ALERT: CMD launched whoami.exe | PID: $processId | Time: $($event.TimeCreated) | Record ID: $($event.RecordId)" -ForegroundColor Cyan
 }
 # Detect PowerShell launching ipconfig.exe
 if (
     $event.Message -match '(?m)^Image:\s*.*\\ipconfig\.exe\s*$' -and
     $event.Message -match '(?m)^ParentImage:\s*.*\\powershell\.exe\s*$'
 ) {
-    Write-Host "LAB ALERT: PowerShell launched ipconfig.exe | Time: $($event.TimeCreated) | Record ID: $($event.RecordId)" -ForegroundColor Green
+  Write-Host "LAB ALERT: PowerShell launched ipconfig.exe | PID: $processId | Time: $($event.TimeCreated) | Record ID: $($event.RecordId)" -ForegroundColor Green
+
 }
         }
     }
